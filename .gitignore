@@ -1,0 +1,17 @@
+# Bundled third-party toolchains, reference plugins and netprop dumps.
+# ~200 MB of binaries that are not part of this project.
+.tools/
+
+# Historical version archives (source snapshots of older releases).
+1.4.3/
+1.4.4/
+
+# Build staging and release output. Rebuild with build.ps1 instead of
+# committing the unpacked tree or the ZIP on every change.
+package/
+dist/
+
+# Editor / OS noise
+Thumbs.db
+.DS_Store
+*.log
