@@ -11,6 +11,9 @@
 package/
 dist/
 
+# Local-only detailed notes (renamed from the original README).
+NOTE.txt
+
 # Editor / OS noise
 Thumbs.db
 .DS_Store
