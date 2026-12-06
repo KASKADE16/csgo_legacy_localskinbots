@@ -1,0 +1,2 @@
+# csgo_legacy_localskinbots
+用于csgo_legacy版本的，本地bot全皮肤控件
