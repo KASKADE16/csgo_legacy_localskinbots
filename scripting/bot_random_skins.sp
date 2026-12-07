@@ -26,7 +26,7 @@
 #include <cstrike>
 #include <dhooks>
 
-#define PLUGIN_VERSION      "1.4.11"
+#define PLUGIN_VERSION      "1.5.0"
 #define MAX_SKIN_IDS        256
 #define MAX_WEAPON_CLASSES  64
 #define MAX_WEAPON_DATA     2048
@@ -325,11 +325,15 @@ public void OnPluginStart()
     RegConsoleCmd("sm_botskins_inspect", Command_Inspect,
         "Print finish data on your weapon, or a target: sm_botskins_inspect <name>");
     RegConsoleCmd("swap", Command_SwapMusicKit,
-        "Switch your assigned music kit; server console: swap <player>.");
+        "Switch your assigned music kit, or one id: swap <id>; server console: swap <player> [id].");
     RegConsoleCmd("sm_swap", Command_SwapMusicKit,
-        "Switch your assigned music kit; server console: sm_swap <player>.");
+        "Switch your assigned music kit, or one id: sm_swap <id>; server console: sm_swap <player> [id].");
     RegConsoleCmd("sm_botskins_swap", Command_SwapMusicKit,
-        "Switch your assigned music kit.");
+        "Switch your assigned music kit, or one id: sm_botskins_swap <id>.");
+    RegConsoleCmd("sm_swaplist", Command_SwapList,
+        "List every music kit id with its name; pick one to switch to it.");
+    RegConsoleCmd("sm_botskins_swaplist", Command_SwapList,
+        "List every music kit id with its name; pick one to switch to it.");
     AddCommandListener(Command_InspectKey, "+lookatweapon");
     RegConsoleCmd("sm_botskins_pickup", Command_PickupKnife,
         "Pick up the nearest dropped knife within 300 units.");
@@ -1710,7 +1714,7 @@ void AssignLoadout(int client)
     {
         // Music kit item definitions start at 3.  The exact available range
         // depends on the client build; an invalid id simply falls back.
-        g_iMusicKit[client] = GetRandomInt(3, 30);
+        g_iMusicKit[client] = GetRandomMusicKitId(0);
     }
 
     g_AgentModel[client][0] = '\0';
@@ -3216,13 +3220,24 @@ public Action Command_PickupKnife(int client, int args)
     return Plugin_Handled;
 }
 
-// Music kit IDs 3-30 are the pool this plugin uses (see AssignLoadout and the
-// swap command).  The names are the Simplified Chinese titles from the local
-// CS:GO Legacy resource file (csgo_schinese.txt), in ID order starting at 3.
-#define MUSIC_KIT_FIRST  3
-#define MUSIC_KIT_LAST   30
+// Every music kit CS:GO Legacy defines and names.  IDs 1 (valve_cs2_01) and
+// 2 (valve_csgo_02) are omitted: no localization file in CS:GO Legacy gives
+// them a display name, so they cannot be listed.
+// The names are the Simplified Chinese titles from csgo_schinese.txt, and both
+// arrays are kept in the same order.
+#define MUSIC_KIT_COUNT 42
 
-char g_MusicKitNames[][64] =
+int g_iMusicKitIds[MUSIC_KIT_COUNT] =
+{
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    39, 40, 41, 42,
+    50, 51, 52, 53,
+    60, 61,
+    68, 69, 70
+};
+
+char g_MusicKitNames[MUSIC_KIT_COUNT][64] =
 {
     "Daniel Sadowski - 深红突击",
     "Noisia - 尖峰时刻",
@@ -3251,13 +3266,46 @@ char g_MusicKitNames[][64] =
     "Ian Hultquist - 雄狮之口",
     "New Beat Fund - 海绵手指",
     "Beartooth - 令人发指",
-    "Lennie Moore - 爪哇哈瓦那放克乐"
+    "Lennie Moore - 爪哇哈瓦那放克乐",
+    "Darude - CSGO 精彩时刻",
+    "The Verkkars - EZ4ENCE",
+    "《光环：士官长合集》",
+    "Scarlxrd: 疤王",
+    "《半衰期：爱莉克斯》，反叛者",
+    "Amon Tobin - 尘归尘",
+    "Darren Korb，黑帝斯音乐盒",
+    "Neck Deep - 躺平青年",
+    "Scarlxrd - 电锯·追命",
+    "bbno$ - 你急了！",
+    "The Verkkars & n0thing - 闪光舞",
+    "完美世界 - 花脸",
+    "Denzel Curry - 终极",
+    "CS:GO"
 };
+
+stock int FindMusicKitIndex(int id)
+{
+    for (int i = 0; i < MUSIC_KIT_COUNT; i++)
+    {
+        if (g_iMusicKitIds[i] == id)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
 
 stock void GetMusicKitName(int id, char[] buffer, int maxlen)
 {
-    int index = id - MUSIC_KIT_FIRST;
-    if (index < 0 || index >= sizeof(g_MusicKitNames))
+    if (id <= 0)
+    {
+        strcopy(buffer, maxlen, "未设置");
+        return;
+    }
+
+    int index = FindMusicKitIndex(id);
+    if (index < 0)
     {
         Format(buffer, maxlen, "未知音乐盒 #%d", id);
         return;
@@ -3266,14 +3314,78 @@ stock void GetMusicKitName(int id, char[] buffer, int maxlen)
     strcopy(buffer, maxlen, g_MusicKitNames[index]);
 }
 
+stock int GetRandomMusicKitId(int exclude)
+{
+    int picked = g_iMusicKitIds[GetRandomInt(0, MUSIC_KIT_COUNT - 1)];
+    if (exclude <= 0)
+    {
+        return picked;
+    }
+
+    for (int tries = 0; tries < 8 && picked == exclude; tries++)
+    {
+        picked = g_iMusicKitIds[GetRandomInt(0, MUSIC_KIT_COUNT - 1)];
+    }
+
+    if (picked == exclude)
+    {
+        int index = FindMusicKitIndex(exclude);
+        picked = g_iMusicKitIds[(index + 1) % MUSIC_KIT_COUNT];
+    }
+
+    return picked;
+}
+
+stock void SwapTargetMusicKit(int issuer, int target, int kitId)
+{
+    if (!IsClientInGame(target) || !CanSkinClient(target)
+        || !g_cvMusic.BoolValue || IsBotController(target))
+    {
+        ReplyToCommand(issuer, "[BotSkins] 该目标未启用音乐盒。");
+        return;
+    }
+
+    if (!g_bAssigned[target])
+    {
+        AssignLoadout(target);
+    }
+
+    int nextKit = kitId;
+    if (nextKit <= 0)
+    {
+        nextKit = GetRandomMusicKitId(g_iMusicKit[target]);
+    }
+    else if (FindMusicKitIndex(nextKit) < 0)
+    {
+        ReplyToCommand(issuer, "[BotSkins] 没有编号 %d 的音乐盒，用 !swaplist 查看可用编号。", nextKit);
+        return;
+    }
+
+    g_iMusicKit[target] = nextKit;
+
+    char kitName[64];
+    GetMusicKitName(nextKit, kitName, sizeof(kitName));
+
+    if (ApplyMusicKit(target))
+    {
+        ReplyToCommand(issuer, "[BotSkins] %N 的音乐盒已切换为 %s。", target, kitName);
+    }
+    else
+    {
+        ReplyToCommand(issuer, "[BotSkins] 已记录 %s，但 m_unMusicID 写入失败。", kitName);
+    }
+}
+
 public Action Command_SwapMusicKit(int client, int args)
 {
     int target = client;
+    int kitId = 0;
+
     if (client == 0)
     {
         if (args < 1)
         {
-            ReplyToCommand(client, "[BotSkins] Usage from server console: swap <player>.");
+            ReplyToCommand(client, "[BotSkins] 控制台用法：swap <玩家> [音乐盒编号]");
             return Plugin_Handled;
         }
 
@@ -3284,52 +3396,87 @@ public Action Command_SwapMusicKit(int client, int args)
         {
             return Plugin_Handled;
         }
-    }
-    else if (client < 0 || client > MaxClients || !IsClientInGame(client))
-    {
-        return Plugin_Handled;
-    }
 
-    if (!IsClientInGame(target) || !CanSkinClient(target)
-        || !g_cvMusic.BoolValue || IsBotController(target))
-    {
-        ReplyToCommand(client, "[BotSkins] Music kits are disabled for that profile.");
-        return Plugin_Handled;
-    }
-
-    if (!g_bAssigned[target])
-    {
-        AssignLoadout(target);
-    }
-
-    int currentKit = g_iMusicKit[target];
-    int nextKit = GetRandomInt(3, 30);
-    if (currentKit >= 3 && currentKit <= 30)
-    {
-        nextKit = GetRandomInt(3, 29);
-        if (nextKit >= currentKit)
+        if (args >= 2)
         {
-            nextKit++;
+            char buffer[16];
+            GetCmdArg(2, buffer, sizeof(buffer));
+            kitId = StringToInt(buffer);
         }
-    }
-
-    g_iMusicKit[target] = nextKit;
-    bool applied = ApplyMusicKit(target);
-    if (applied)
-    {
-        char kitName[64];
-        GetMusicKitName(nextKit, kitName, sizeof(kitName));
-        ReplyToCommand(client, "[BotSkins] %N's music kit switched to %s.", target, kitName);
     }
     else
     {
-        char storedName[64];
-        GetMusicKitName(nextKit, storedName, sizeof(storedName));
-        ReplyToCommand(client,
-            "[BotSkins] %s stored for %N, but m_unMusicID is unavailable or rejected the value.",
-            storedName, target);
+        if (client < 0 || client > MaxClients || !IsClientInGame(client))
+        {
+            return Plugin_Handled;
+        }
+
+        if (args >= 1)
+        {
+            char buffer[16];
+            GetCmdArg(1, buffer, sizeof(buffer));
+            kitId = StringToInt(buffer);
+        }
     }
+
+    SwapTargetMusicKit(client, target, kitId);
     return Plugin_Handled;
+}
+
+public Action Command_SwapList(int client, int args)
+{
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client))
+    {
+        return Plugin_Handled;
+    }
+
+    if (!CanSkinClient(client) || !g_cvMusic.BoolValue)
+    {
+        ReplyToCommand(client, "[BotSkins] 音乐盒功能当前已关闭。");
+        return Plugin_Handled;
+    }
+
+    Menu menu = new Menu(MenuHandler_MusicKitList);
+    menu.SetTitle("音乐盒编号与名称（共 %d 个）", MUSIC_KIT_COUNT);
+
+    char info[16];
+    char display[96];
+    for (int i = 0; i < MUSIC_KIT_COUNT; i++)
+    {
+        IntToString(g_iMusicKitIds[i], info, sizeof(info));
+        Format(display, sizeof(display), "%d - %s", g_iMusicKitIds[i], g_MusicKitNames[i]);
+        menu.AddItem(info, display);
+    }
+
+    menu.ExitButton = true;
+    menu.Display(client, MENU_TIME_FOREVER);
+
+    char currentName[64];
+    GetMusicKitName(g_iMusicKit[client], currentName, sizeof(currentName));
+    PrintToChat(client, "[BotSkins] 共 %d 个音乐盒，当前：%s。选择一项即可切换。",
+        MUSIC_KIT_COUNT, currentName);
+
+    return Plugin_Handled;
+}
+
+public int MenuHandler_MusicKitList(Menu menu, MenuAction action, int client, int item)
+{
+    if (action == MenuAction_Select)
+    {
+        char info[16];
+        menu.GetItem(item, info, sizeof(info));
+
+        if (client > 0 && client <= MaxClients && IsClientInGame(client))
+        {
+            SwapTargetMusicKit(client, client, StringToInt(info));
+        }
+    }
+    else if (action == MenuAction_End)
+    {
+        delete menu;
+    }
+
+    return 0;
 }
 
 public Action Command_Inspect(int client, int args)

@@ -1,7 +1,7 @@
 # CS:GO Legacy Bot Skin Plugin — 开发文档
 
 - 插件名：`Bot Random Weapon Skins`
-- 当前版本：`1.4.11`
+- 当前版本：`1.5.0`
 - 游戏：CS:GO Legacy（旧版 CS:GO，不是 CS2）
 - 平台：Windows 专用服务器 / Windows 客户端本地服务器
 - 开发语言：SourcePawn
@@ -735,6 +735,7 @@ sm_botskins_inspect <bot>
 | 1.4.9 | 恢复出生 0.75 秒把 P2000 换成 USP-S 并套用 USP 皮肤 |
 | 1.4.10 | 新增 `sm_botskins_inspect_skin`，检视键补皮默认关闭 |
 | 1.4.11 | 皮肤改为装备后同帧写入（`WeaponEquipPost`），刀仍在装备前写；去掉写皮肤时的重选刷新；重选刷新只对本地玩家；换枪后补选武器避免 bot 空手 |
+| 1.5.0 | 音乐盒收录全部 42 个有名称的 CS:GO 条目；`!swap <编号>` 定点切换；新增 `!swaplist` 分页菜单列出编号与中文名称 |
 
 ---
 

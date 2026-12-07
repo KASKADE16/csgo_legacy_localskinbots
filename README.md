@@ -81,9 +81,13 @@ $env:SOURCEMOD_DIR = "C:\...\csgo\addons\sourcemod"
 | `sm_botskins_inspect [name]` | 所有人 | 显示自己或指定目标当前武器的 def / paint / wear / seed / item ID |
 | `sm_botskins_debug [0\|1]` | 所有人 | 切换自己的调试输出，默认关闭；开启后显示版本状态与检视键结果 |
 | `sm_botskins_pickup` | 所有人 | 拾取 300 单位内最近的地面刀 |
-| `!swap` / `sm_swap` | 所有人 | 把自己的音乐盒换成另一个，提示中显示音乐盒名称 |
+| `!swap` / `sm_swap` | 所有人 | 随机换成另一个音乐盒，提示中显示音乐盒名称 |
+| `!swap <编号>` / `sm_swap <编号>` | 所有人 | 切换到指定编号的音乐盒，例如 `!swap 31` |
+| `!swaplist` / `sm_swaplist` | 所有人 | 打开音乐盒列表：显示全部 42 个音乐盒的编号与中文名称，选中即切换 |
 
-服务器控制台可用 `swap <玩家>` 指定目标切换音乐盒。
+服务器控制台可用 `swap <玩家> [编号]` 指定目标切换音乐盒；不写编号时为随机。
+
+音乐盒编号来自 CS:GO Legacy 自带的 `items_game.txt`，共 44 条。其中 1、2 号（`valve_cs2_01`、`valve_csgo_02`）在所有语言资源里都没有显示名，因此未收录，实际可选 42 个。
 
 ### ConVar
 
