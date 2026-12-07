@@ -26,7 +26,7 @@
 #include <cstrike>
 #include <dhooks>
 
-#define PLUGIN_VERSION      "1.5.0"
+#define PLUGIN_VERSION      "1.5.1"
 #define MAX_SKIN_IDS        256
 #define MAX_WEAPON_CLASSES  64
 #define MAX_WEAPON_DATA     2048
@@ -3220,80 +3220,94 @@ public Action Command_PickupKnife(int client, int args)
     return Plugin_Handled;
 }
 
-// Every music kit CS:GO Legacy defines and names.  IDs 1 (valve_cs2_01) and
-// 2 (valve_csgo_02) are omitted: no localization file in CS:GO Legacy gives
-// them a display name, so they cannot be listed.
-// The names are the Simplified Chinese titles from csgo_schinese.txt, and both
-// arrays are kept in the same order.
-#define MUSIC_KIT_COUNT 42
-
-int g_iMusicKitIds[MUSIC_KIT_COUNT] =
-{
-    3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
-    17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-    39, 40, 41, 42,
-    50, 51, 52, 53,
-    60, 61,
-    68, 69, 70
-};
+// Music kit definition indices 3-70 are every kit CS:GO Legacy gives a name.
+// The list is built from items_game.txt (which splits music_definitions over
+// several blocks) matched against csgo_schinese.txt.
+// 1 (valve_cs2_01) and 2 (valve_csgo_02) exist but have no localized name in
+// any language file, so they cannot be listed.
+#define MUSIC_KIT_FIRST_ID 3
+#define MUSIC_KIT_COUNT    68
 
 char g_MusicKitNames[MUSIC_KIT_COUNT][64] =
 {
-    "Daniel Sadowski - 深红突击",
-    "Noisia - 尖峰时刻",
-    "Robert Allaire - 叛乱",
-    "Sean Murray - A*D*8",
-    "Feed Me - 如日中天",
-    "Dren - 骷髅爆破",
-    "Austin Wintory - 沙漠之焰",
-    "Sasha - 地球末夜",
-    "Skog - 金属",
-    "Midnight Riders - 圣诞之欲",
-    "Matt Lange - 同型节奏",
-    "Mateo Messina - 无人之境",
-    "多名作曲家 - 迈阿密热线",
-    "Daniel Sadowski - 绝对统御",
-    "Damjan Mravunac - 塔罗斯的法则",
-    "Proxy - 万夫莫敌包",
-    "Ki:Theory - 莫洛托夫烈火",
-    "Troels Folmann - 超爆话筒",
-    "Kelly Bailey - 有害物质环境",
-    "Skog - II-爆头",
-    "Daniel Sadowski - 8 位音乐盒",
-    "AWOLNATION - 就是我",
-    "Mord Fustang - 永恒之钻",
-    "Michael Bross - 大举入侵！",
-    "Ian Hultquist - 雄狮之口",
-    "New Beat Fund - 海绵手指",
-    "Beartooth - 令人发指",
-    "Lennie Moore - 爪哇哈瓦那放克乐",
-    "Darude - CSGO 精彩时刻",
-    "The Verkkars - EZ4ENCE",
-    "《光环：士官长合集》",
-    "Scarlxrd: 疤王",
-    "《半衰期：爱莉克斯》，反叛者",
-    "Amon Tobin - 尘归尘",
-    "Darren Korb，黑帝斯音乐盒",
-    "Neck Deep - 躺平青年",
-    "Scarlxrd - 电锯·追命",
-    "bbno$ - 你急了！",
-    "The Verkkars & n0thing - 闪光舞",
-    "完美世界 - 花脸",
-    "Denzel Curry - 终极",
-    "CS:GO"
+    "Daniel Sadowski - 深红突击",                  // 3
+    "Noisia - 尖峰时刻",                          // 4
+    "Robert Allaire - 叛乱",                      // 5
+    "Sean Murray - A*D*8",                        // 6
+    "Feed Me - 如日中天",                         // 7
+    "Dren - 骷髅爆破",                            // 8
+    "Austin Wintory - 沙漠之焰",                  // 9
+    "Sasha - 地球末夜",                           // 10
+    "Skog - 金属",                                // 11
+    "Midnight Riders - 圣诞之欲",                 // 12
+    "Matt Lange - 同型节奏",                      // 13
+    "Mateo Messina - 无人之境",                   // 14
+    "多名作曲家 - 迈阿密热线",                    // 15
+    "Daniel Sadowski - 绝对统御",                 // 16
+    "Damjan Mravunac - 塔罗斯的法则",             // 17
+    "Proxy - 万夫莫敌包",                         // 18
+    "Ki:Theory - 莫洛托夫烈火",                   // 19
+    "Troels Folmann - 超爆话筒",                  // 20
+    "Kelly Bailey - 有害物质环境",                // 21
+    "Skog - II-爆头",                             // 22
+    "Daniel Sadowski - 8 位音乐盒",               // 23
+    "AWOLNATION - 就是我",                        // 24
+    "Mord Fustang - 永恒之钻",                    // 25
+    "Michael Bross - 大举入侵！",                 // 26
+    "Ian Hultquist - 雄狮之口",                   // 27
+    "New Beat Fund - 海绵手指",                   // 28
+    "Beartooth - 令人发指",                       // 29
+    "Lennie Moore - 爪哇哈瓦那放克乐",            // 30
+    "Darude - CSGO 精彩时刻",                     // 31
+    "Beartooth - 咄咄逼人",                       // 32
+    "Blitz Kids - 有为青年",                      // 33
+    "Hundredth - 冲破藩篱",                       // 34
+    "Neck Deep - 人生何处不青山",                 // 35
+    "Roam - 决心",                                // 36
+    "Twin Atlantic - GLA",                        // 37
+    "Skog - III-竞技场",                          // 38
+    "The Verkkars - EZ4ENCE",                     // 39
+    "《光环：士官长合集》",                        // 40
+    "Scarlxrd: 疤王",                             // 41
+    "《半衰期：爱莉克斯》，反叛者",                // 42
+    "Austin Wintory - 巴克拉姆",                  // 43
+    "Dren - 枪炮卷饼卡车",                        // 44
+    "Daniel Sadowski - 巨龙之眼",                 // 45
+    "Tree Adams 和 Ben Bromfield - M.U.D.D. 军团", // 46
+    "Tim Huling - 新黑色电影",                    // 47
+    "Sam Marshall - 大胆尝试",                    // 48
+    "Matt Levine - 漂泊者",                       // 49
+    "Amon Tobin - 尘归尘",                        // 50
+    "Darren Korb，黑帝斯音乐盒",                  // 51
+    "Neck Deep - 躺平青年",                       // 52
+    "Scarlxrd - 电锯·追命",                       // 53
+    "Austin Wintory - 咖啡拉花",                  // 54
+    "Chipzel - 黄色魔法",                         // 55
+    "Freaky DNA - 征服",                          // 56
+    "Jesse Harlin - 战火星空",                    // 57
+    "Laura Shigihara - 好好干，好好活",           // 58
+    "Sarah Schachner - 蜂鸟",                     // 59
+    "bbno$ - 你急了！",                           // 60
+    "The Verkkars & n0thing - 闪光舞",            // 61
+    "3kliksphilip - 追溯起源",                    // 62
+    "Humanity's Last Breath - 虚空",              // 63
+    "Juelz - 神枪手",                             // 64
+    "Knock2 - 冲击星*",                           // 65
+    "Meechy Darko - 哥特浮华",                    // 66
+    "Sullivan King - 困兽",                       // 67
+    "完美世界 - 花脸",                            // 68
+    "Denzel Curry - 终极",                        // 69
+    "CS:GO"                                       // 70
 };
 
 stock int FindMusicKitIndex(int id)
 {
-    for (int i = 0; i < MUSIC_KIT_COUNT; i++)
+    if (id < MUSIC_KIT_FIRST_ID || id >= MUSIC_KIT_FIRST_ID + MUSIC_KIT_COUNT)
     {
-        if (g_iMusicKitIds[i] == id)
-        {
-            return i;
-        }
+        return -1;
     }
 
-    return -1;
+    return id - MUSIC_KIT_FIRST_ID;
 }
 
 stock void GetMusicKitName(int id, char[] buffer, int maxlen)
@@ -3316,24 +3330,23 @@ stock void GetMusicKitName(int id, char[] buffer, int maxlen)
 
 stock int GetRandomMusicKitId(int exclude)
 {
-    int picked = g_iMusicKitIds[GetRandomInt(0, MUSIC_KIT_COUNT - 1)];
+    int id = MUSIC_KIT_FIRST_ID + GetRandomInt(0, MUSIC_KIT_COUNT - 1);
     if (exclude <= 0)
     {
-        return picked;
+        return id;
     }
 
-    for (int tries = 0; tries < 8 && picked == exclude; tries++)
+    for (int tries = 0; tries < 8 && id == exclude; tries++)
     {
-        picked = g_iMusicKitIds[GetRandomInt(0, MUSIC_KIT_COUNT - 1)];
+        id = MUSIC_KIT_FIRST_ID + GetRandomInt(0, MUSIC_KIT_COUNT - 1);
     }
 
-    if (picked == exclude)
+    if (id == exclude)
     {
-        int index = FindMusicKitIndex(exclude);
-        picked = g_iMusicKitIds[(index + 1) % MUSIC_KIT_COUNT];
+        id = MUSIC_KIT_FIRST_ID + ((exclude - MUSIC_KIT_FIRST_ID + 1) % MUSIC_KIT_COUNT);
     }
 
-    return picked;
+    return id;
 }
 
 stock void SwapTargetMusicKit(int issuer, int target, int kitId)
@@ -3443,8 +3456,9 @@ public Action Command_SwapList(int client, int args)
     char display[96];
     for (int i = 0; i < MUSIC_KIT_COUNT; i++)
     {
-        IntToString(g_iMusicKitIds[i], info, sizeof(info));
-        Format(display, sizeof(display), "%d - %s", g_iMusicKitIds[i], g_MusicKitNames[i]);
+        int kitId = MUSIC_KIT_FIRST_ID + i;
+        IntToString(kitId, info, sizeof(info));
+        Format(display, sizeof(display), "%d - %s", kitId, g_MusicKitNames[i]);
         menu.AddItem(info, display);
     }
 

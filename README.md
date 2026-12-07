@@ -83,11 +83,11 @@ $env:SOURCEMOD_DIR = "C:\...\csgo\addons\sourcemod"
 | `sm_botskins_pickup` | 所有人 | 拾取 300 单位内最近的地面刀 |
 | `!swap` / `sm_swap` | 所有人 | 随机换成另一个音乐盒，提示中显示音乐盒名称 |
 | `!swap <编号>` / `sm_swap <编号>` | 所有人 | 切换到指定编号的音乐盒，例如 `!swap 31` |
-| `!swaplist` / `sm_swaplist` | 所有人 | 打开音乐盒列表：显示全部 42 个音乐盒的编号与中文名称，选中即切换 |
+| `!swaplist` / `sm_swaplist` | 所有人 | 打开音乐盒列表：分页显示全部 68 个音乐盒的编号与中文名称，选中即切换 |
 
 服务器控制台可用 `swap <玩家> [编号]` 指定目标切换音乐盒；不写编号时为随机。
 
-音乐盒编号来自 CS:GO Legacy 自带的 `items_game.txt`，共 44 条。其中 1、2 号（`valve_cs2_01`、`valve_csgo_02`）在所有语言资源里都没有显示名，因此未收录，实际可选 42 个。
+音乐盒编号来自 CS:GO Legacy 自带的 `items_game.txt`（共 5 个 `music_definitions` 块）与 `csgo_schinese.txt`：编号 `3–70` 共 **68 个**，全部有中文名称。`1`（`valve_cs2_01`）和 `2`（`valve_csgo_02`）在所有语言资源里都没有显示名，因此未收录。
 
 ### ConVar
 
